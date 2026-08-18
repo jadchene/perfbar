@@ -1,0 +1,9 @@
+.vs/
+.packages/
+.tools/
+bin/
+obj/
+artifacts/
+src/PerfBar/data/
+*.user
+*.suo
