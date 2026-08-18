@@ -190,6 +190,15 @@ namespace PerfBar.Configuration
                 return false;
             }
 
+            if (string.IsNullOrWhiteSpace(config.Layout.FontFamily) ||
+                config.Layout.FontFamily.Length > 128 ||
+                config.Layout.FontSize < 6 ||
+                config.Layout.FontSize > 18)
+            {
+                error = "任务栏字体无效。";
+                return false;
+            }
+
             if (config.Layout.PaddingX < 0 || config.Layout.PaddingX > 80 ||
                 config.Layout.RowGap < 0 || config.Layout.RowGap > 40 ||
                 config.Layout.ColumnGap < 0 || config.Layout.ColumnGap > 80 ||
@@ -215,12 +224,6 @@ namespace PerfBar.Configuration
                 if (string.IsNullOrWhiteSpace(item.DisplayName) || item.DisplayName.Length > 12)
                 {
                     error = item.Id + " 的显示名称必须为 1 到 12 个字符。";
-                    return false;
-                }
-
-                if (string.IsNullOrWhiteSpace(item.FontFamily) || item.FontSize < 6 || item.FontSize > 18)
-                {
-                    error = item.Id + " 的字体或字号无效。";
                     return false;
                 }
 
@@ -285,7 +288,12 @@ namespace PerfBar.Configuration
                 "Microsoft YaHei UI");
             config.Layout.Align = DefaultString(config.Layout.Align, "left");
             config.Layout.BackgroundColor = DefaultString(config.Layout.BackgroundColor, "#1C1C1C");
-
+            config.Layout.FontFamily = DefaultString(
+                config.Layout.FontFamily,
+                defaults.Layout.FontFamily);
+            config.Layout.FontSize = config.Layout.FontSize <= 0
+                ? defaults.Layout.FontSize
+                : config.Layout.FontSize;
             var configured = (config.Items ?? new List<MetricItemConfig>())
                 .Where(item => item != null && !string.IsNullOrWhiteSpace(item.Id))
                 .GroupBy(item => item.Id, StringComparer.OrdinalIgnoreCase)
@@ -301,8 +309,6 @@ namespace PerfBar.Configuration
                 }
 
                 item.DisplayName = DefaultString(item.DisplayName, defaultItem.DisplayName);
-                item.FontFamily = DefaultString(item.FontFamily, defaultItem.FontFamily);
-                item.FontSize = item.FontSize <= 0 ? defaultItem.FontSize : item.FontSize;
                 item.LabelColor = DefaultString(item.LabelColor, defaultItem.LabelColor);
                 item.NormalColor = DefaultString(item.NormalColor, defaultItem.NormalColor);
                 item.WarningColor = DefaultString(item.WarningColor, defaultItem.WarningColor);

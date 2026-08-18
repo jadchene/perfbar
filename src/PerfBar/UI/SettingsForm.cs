@@ -56,9 +56,9 @@ namespace PerfBar.UI
         private readonly MonitorPreviewControl preview = new MonitorPreviewControl { Dock = DockStyle.Top };
         private readonly CheckBox itemVisible = new CheckBox { Text = "显示", AutoSize = true };
         private readonly TextBox itemName = new TextBox();
-        private readonly ComboBox itemFont = ChoiceInput();
-        private readonly NumericUpDown itemFontSize = NumberInput(6, 18);
-        private readonly CheckBox itemBold = new CheckBox { Text = "粗体", AutoSize = true };
+        private readonly ComboBox layoutFontInput = ChoiceInput();
+        private readonly NumericUpDown layoutFontSizeInput = NumberInput(6, 18);
+        private readonly CheckBox layoutBoldInput = new CheckBox { Text = "粗体", AutoSize = true };
         private readonly Button itemLabelColor = ColorButton();
         private readonly Button itemNormalColor = ColorButton();
         private readonly Button itemWarningColor = ColorButton();
@@ -356,9 +356,6 @@ namespace PerfBar.UI
             AddSection(editor, "文字");
             AddRow(editor, "显示", itemVisible);
             AddRow(editor, "名称", itemName);
-            AddRow(editor, "字体", itemFont);
-            AddRow(editor, "字号", itemFontSize);
-            AddRow(editor, "样式", itemBold);
             AddSection(editor, "颜色与阈值");
             AddRow(editor, "标签颜色", itemLabelColor);
             AddRow(editor, "正常颜色", itemNormalColor);
@@ -394,6 +391,11 @@ namespace PerfBar.UI
         {
             var table = CreateTable(116);
             AddPageHeader(table, "外观", "调整任务栏监控区域的背景、间距和位置");
+            AddSection(table, "任务栏字体");
+            AddRow(table, "字体", layoutFontInput);
+            AddRow(table, "字号", layoutFontSizeInput);
+            AddRow(table, "样式", layoutBoldInput);
+            AddDivider(table);
             AddRow(table, "背景颜色", backgroundColor);
             AddRow(table, "横向内边距", Wrap(paddingInput, HintLabel("像素")));
             AddRow(table, "行间距", rowGapInput);
@@ -490,7 +492,7 @@ namespace PerfBar.UI
             {
                 foreach (FontFamily family in fonts.Families.OrderBy(value => value.Name))
                 {
-                    itemFont.Items.Add(family.Name);
+                    layoutFontInput.Items.Add(new Choice(family.Name, family.Name));
                     uiFontInput.Items.Add(new Choice(family.Name, family.Name));
                 }
             }
@@ -508,6 +510,9 @@ namespace PerfBar.UI
             RefreshPawnIoStatus();
 
             SetColorButton(backgroundColor, working.Layout.BackgroundColor);
+            SelectChoice(layoutFontInput, working.Layout.FontFamily);
+            layoutFontSizeInput.Value = Clamp(layoutFontSizeInput, (decimal)working.Layout.FontSize);
+            layoutBoldInput.Checked = working.Layout.Bold;
             paddingInput.Value = Clamp(paddingInput, working.Layout.PaddingX);
             rowGapInput.Value = Clamp(rowGapInput, working.Layout.RowGap);
             columnGapInput.Value = Clamp(columnGapInput, working.Layout.ColumnGap);
@@ -535,14 +540,6 @@ namespace PerfBar.UI
             activeItem = item;
             itemVisible.Checked = item.Visible;
             itemName.Text = item.DisplayName;
-            itemFont.SelectedItem = item.FontFamily;
-            if (itemFont.SelectedIndex < 0)
-            {
-                itemFont.Text = item.FontFamily;
-            }
-
-            itemFontSize.Value = Clamp(itemFontSize, (decimal)item.FontSize);
-            itemBold.Checked = item.Bold;
             SetColorButton(itemLabelColor, item.LabelColor);
             SetColorButton(itemNormalColor, item.NormalColor);
             SetColorButton(itemWarningColor, item.WarningColor);
@@ -578,9 +575,6 @@ namespace PerfBar.UI
 
             activeItem.Visible = itemVisible.Checked;
             activeItem.DisplayName = itemName.Text.Trim();
-            activeItem.FontFamily = string.IsNullOrWhiteSpace(itemFont.Text) ? "Segoe UI" : itemFont.Text;
-            activeItem.FontSize = (float)itemFontSize.Value;
-            activeItem.Bold = itemBold.Checked;
             activeItem.LabelColor = ColorValue(itemLabelColor);
             activeItem.NormalColor = ColorValue(itemNormalColor);
             activeItem.WarningColor = ColorValue(itemWarningColor);
@@ -609,6 +603,9 @@ namespace PerfBar.UI
             working.General.MonitorDevice = ChoiceValue(displayInput);
             working.General.NetworkAdapter = ChoiceValue(networkInput);
             working.General.DoubleClickAction = ChoiceValue(doubleClickInput);
+            working.Layout.FontFamily = ChoiceValue(layoutFontInput);
+            working.Layout.FontSize = (float)layoutFontSizeInput.Value;
+            working.Layout.Bold = layoutBoldInput.Checked;
             working.Layout.BackgroundColor = ColorValue(backgroundColor);
             working.Layout.PaddingX = (int)paddingInput.Value;
             working.Layout.RowGap = (int)rowGapInput.Value;
@@ -736,9 +733,9 @@ namespace PerfBar.UI
         {
             itemVisible.CheckedChanged += AnyPreviewValueChanged;
             itemName.TextChanged += AnyPreviewValueChanged;
-            itemFont.SelectedIndexChanged += AnyPreviewValueChanged;
-            itemFontSize.ValueChanged += AnyPreviewValueChanged;
-            itemBold.CheckedChanged += AnyPreviewValueChanged;
+            layoutFontInput.SelectedIndexChanged += AnyPreviewValueChanged;
+            layoutFontSizeInput.ValueChanged += AnyPreviewValueChanged;
+            layoutBoldInput.CheckedChanged += AnyPreviewValueChanged;
             itemUnit.SelectedIndexChanged += AnyPreviewValueChanged;
             itemDecimals.ValueChanged += AnyPreviewValueChanged;
             itemSpacingBefore.ValueChanged += AnyPreviewValueChanged;
@@ -767,6 +764,9 @@ namespace PerfBar.UI
 
         private void ReadLayoutForPreview()
         {
+            working.Layout.FontFamily = ChoiceValue(layoutFontInput);
+            working.Layout.FontSize = (float)layoutFontSizeInput.Value;
+            working.Layout.Bold = layoutBoldInput.Checked;
             working.Layout.BackgroundColor = ColorValue(backgroundColor);
             working.Layout.PaddingX = (int)paddingInput.Value;
             working.Layout.RowGap = (int)rowGapInput.Value;

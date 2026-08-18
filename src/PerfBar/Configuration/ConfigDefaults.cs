@@ -28,7 +28,10 @@ namespace PerfBar.Configuration
                     BackgroundColor = "#1C1C1C",
                     PaddingX = 6,
                     RowGap = 0,
-                    ColumnGap = 3
+                    ColumnGap = 3,
+                    FontFamily = "Microsoft YaHei UI",
+                    FontSize = 9,
+                    Bold = false
                 },
                 Items = CreateItems()
             };
@@ -68,9 +71,6 @@ namespace PerfBar.Configuration
                 Id = id,
                 Visible = true,
                 DisplayName = displayName,
-                FontFamily = "Microsoft YaHei UI",
-                FontSize = 9,
-                Bold = false,
                 LabelColor = "#B0D8FF",
                 NormalColor = "#C1FFC1",
                 WarningColor = "#FFC107",

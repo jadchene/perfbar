@@ -78,7 +78,7 @@ namespace PerfBar.UI
                 return 0;
             }
 
-            using (var font = CreateFont(item))
+            using (var font = CreateFont())
             {
                 const TextFormatFlags flags = TextFormatFlags.NoPadding |
                     TextFormatFlags.NoPrefix |
@@ -111,19 +111,23 @@ namespace PerfBar.UI
             }
         }
 
-        private static Font CreateFont(MetricItemConfig item)
+        private Font CreateFont()
         {
             try
             {
                 return new Font(
-                    item.FontFamily,
-                    item.FontSize,
-                    item.Bold ? FontStyle.Bold : FontStyle.Regular,
+                    config.Layout.FontFamily,
+                    config.Layout.FontSize,
+                    config.Layout.Bold ? FontStyle.Bold : FontStyle.Regular,
                     GraphicsUnit.Point);
             }
             catch
             {
-                return new Font("Microsoft YaHei UI", item.FontSize, FontStyle.Regular, GraphicsUnit.Point);
+                return new Font(
+                    "Microsoft YaHei UI",
+                    config.Layout.FontSize,
+                    config.Layout.Bold ? FontStyle.Bold : FontStyle.Regular,
+                    GraphicsUnit.Point);
             }
         }
 

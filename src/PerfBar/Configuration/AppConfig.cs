@@ -64,6 +64,15 @@ namespace PerfBar.Configuration
 
         [DataMember(Name = "columnGap", Order = 6)]
         public int ColumnGap { get; set; }
+
+        [DataMember(Name = "fontFamily", Order = 7)]
+        public string FontFamily { get; set; }
+
+        [DataMember(Name = "fontSize", Order = 8)]
+        public float FontSize { get; set; }
+
+        [DataMember(Name = "bold", Order = 9)]
+        public bool Bold { get; set; }
     }
 
     [DataContract]
@@ -78,43 +87,34 @@ namespace PerfBar.Configuration
         [DataMember(Name = "displayName", Order = 3)]
         public string DisplayName { get; set; }
 
-        [DataMember(Name = "fontFamily", Order = 4)]
-        public string FontFamily { get; set; }
-
-        [DataMember(Name = "fontSize", Order = 5)]
-        public float FontSize { get; set; }
-
-        [DataMember(Name = "bold", Order = 6)]
-        public bool Bold { get; set; }
-
-        [DataMember(Name = "labelColor", Order = 7)]
+        [DataMember(Name = "labelColor", Order = 4)]
         public string LabelColor { get; set; }
 
-        [DataMember(Name = "normalColor", Order = 8)]
+        [DataMember(Name = "normalColor", Order = 5)]
         public string NormalColor { get; set; }
 
-        [DataMember(Name = "warningColor", Order = 9)]
+        [DataMember(Name = "warningColor", Order = 6)]
         public string WarningColor { get; set; }
 
-        [DataMember(Name = "dangerColor", Order = 10)]
+        [DataMember(Name = "dangerColor", Order = 7)]
         public string DangerColor { get; set; }
 
-        [DataMember(Name = "warningValue", Order = 11, EmitDefaultValue = true)]
+        [DataMember(Name = "warningValue", Order = 8, EmitDefaultValue = true)]
         public double? WarningValue { get; set; }
 
-        [DataMember(Name = "dangerValue", Order = 12, EmitDefaultValue = true)]
+        [DataMember(Name = "dangerValue", Order = 9, EmitDefaultValue = true)]
         public double? DangerValue { get; set; }
 
-        [DataMember(Name = "unit", Order = 13)]
+        [DataMember(Name = "unit", Order = 10)]
         public string Unit { get; set; }
 
-        [DataMember(Name = "decimals", Order = 14)]
+        [DataMember(Name = "decimals", Order = 11)]
         public int Decimals { get; set; }
 
-        [DataMember(Name = "spacingBefore", Order = 15)]
+        [DataMember(Name = "spacingBefore", Order = 12)]
         public int SpacingBefore { get; set; }
 
-        [DataMember(Name = "spacingAfter", Order = 16)]
+        [DataMember(Name = "spacingAfter", Order = 13)]
         public int SpacingAfter { get; set; }
     }
 }

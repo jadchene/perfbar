@@ -92,7 +92,7 @@ namespace PerfBar.UI
                 x = Math.Max(taskbarRect.Left, x);
             }
 
-            form.Height = taskbarHeight;
+            form.Height = taskbarHeight - 1;
             IntPtr handle = form.Handle;
             long style = GetWindowLong(handle, GwlStyle);
             style = (style | WsChild | WsVisible | WsClipSiblings) & ~WsPopup;
@@ -115,9 +115,9 @@ namespace PerfBar.UI
                 handle,
                 IntPtr.Zero,
                 x - taskbarRect.Left,
-                0,
+                1,
                 form.Width,
-                taskbarHeight,
+                taskbarHeight - 1,
                 SwpNoActivate | SwpShowWindow | SwpFrameChanged);
             if (!positioned)
             {

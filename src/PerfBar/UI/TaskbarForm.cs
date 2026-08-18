@@ -358,7 +358,10 @@ namespace PerfBar.UI
 
         private Font GetFont(MetricItemConfig item)
         {
-            string key = item.FontFamily + "|" + item.FontSize + "|" + item.Bold;
+            string family = config.Layout.FontFamily;
+            float size = config.Layout.FontSize;
+            bool bold = config.Layout.Bold;
+            string key = family + "|" + size + "|" + bold;
             Font font;
             if (fonts.TryGetValue(key, out font))
             {
@@ -368,17 +371,17 @@ namespace PerfBar.UI
             try
             {
                 font = new Font(
-                    item.FontFamily,
-                    item.FontSize,
-                    item.Bold ? FontStyle.Bold : FontStyle.Regular,
+                    family,
+                    size,
+                    bold ? FontStyle.Bold : FontStyle.Regular,
                     GraphicsUnit.Point);
             }
             catch
             {
                 font = new Font(
                     "Microsoft YaHei UI",
-                    item.FontSize,
-                    item.Bold ? FontStyle.Bold : FontStyle.Regular,
+                    size,
+                    bold ? FontStyle.Bold : FontStyle.Regular,
                     GraphicsUnit.Point);
             }
 
