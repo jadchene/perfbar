@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Security.Principal;
+using System.Threading.Tasks;
 using System.Xml.Linq;
 using PerfBar.Infrastructure;
 
@@ -264,14 +265,26 @@ namespace PerfBar.Services
                 };
                 using (Process process = Process.Start(info))
                 {
-                    string output = process.StandardOutput.ReadToEnd();
-                    string error = process.StandardError.ReadToEnd();
-                    process.WaitForExit(15000);
+                    Task<string> outputTask = process.StandardOutput.ReadToEndAsync();
+                    Task<string> errorTask = process.StandardError.ReadToEndAsync();
+                    if (!process.WaitForExit(15000))
+                    {
+                        try
+                        {
+                            process.Kill();
+                        }
+                        catch
+                        {
+                        }
+
+                        process.WaitForExit();
+                    }
+
                     return new ProcessResult
                     {
-                        ExitCode = process.HasExited ? process.ExitCode : -1,
-                        Output = output,
-                        Error = error
+                        ExitCode = process.ExitCode,
+                        Output = SafeRead(outputTask),
+                        Error = SafeRead(errorTask)
                     };
                 }
             }
@@ -310,6 +323,18 @@ namespace PerfBar.Services
         private static string NonEmpty(string value, string fallback)
         {
             return string.IsNullOrWhiteSpace(value) ? fallback : value.Trim();
+        }
+
+        private static string SafeRead(Task<string> task)
+        {
+            try
+            {
+                return task.Result;
+            }
+            catch
+            {
+                return string.Empty;
+            }
         }
 
         private sealed class ProcessResult

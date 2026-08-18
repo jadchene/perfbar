@@ -117,11 +117,6 @@ namespace PerfBar.Monitoring
                     }
                     catch (Exception ex)
                     {
-                        foreach (string metricId in provider.MetricIds)
-                        {
-                            values[metricId] = null;
-                        }
-
                         SetProviderAvailability(provider.Name, false, ex);
                     }
                 }

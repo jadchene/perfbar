@@ -82,6 +82,7 @@ namespace PerfBar.UI
         private bool closingWithSave;
         private Font navigationRegularFont;
         private Font navigationSelectedFont;
+        private readonly List<Font> ownedFonts = new List<Font>();
         private int selectedPageIndex;
 
         public SettingsForm(
@@ -110,6 +111,7 @@ namespace PerfBar.UI
             MaximizeBox = false;
             FormBorderStyle = FormBorderStyle.Sizable;
             Font = CreateUiFont(working.General.UiFontFamily);
+            ownedFonts.Add(Font);
             navigationRegularFont = new Font(Font.FontFamily, 9.5F, FontStyle.Regular, GraphicsUnit.Point);
             navigationSelectedFont = new Font(Font.FontFamily, 9.5F, FontStyle.Bold, GraphicsUnit.Point);
             BackColor = Color.FromArgb(245, 246, 248);
@@ -182,6 +184,12 @@ namespace PerfBar.UI
                 previewTimer.Dispose();
                 navigationRegularFont.Dispose();
                 navigationSelectedFont.Dispose();
+                foreach (Font font in ownedFonts)
+                {
+                    font.Dispose();
+                }
+
+                ownedFonts.Clear();
             }
 
             base.Dispose(disposing);
@@ -282,9 +290,13 @@ namespace PerfBar.UI
                 return;
             }
 
+            Font previous = Font;
+            Font = CreateUiFont(newFamily);
+            ownedFonts.Remove(previous);
+            previous.Dispose();
+            ownedFonts.Add(Font);
             navigationRegularFont.Dispose();
             navigationSelectedFont.Dispose();
-            Font = CreateUiFont(newFamily);
             navigationRegularFont = new Font(Font.FontFamily, 9.5F, FontStyle.Regular, GraphicsUnit.Point);
             navigationSelectedFont = new Font(Font.FontFamily, 9.5F, FontStyle.Bold, GraphicsUnit.Point);
             UpdateNavigation();
@@ -889,12 +901,14 @@ namespace PerfBar.UI
                 ForeColor = Color.FromArgb(105, 105, 105),
                 TextAlign = ContentAlignment.MiddleLeft
             };
+            var titleFont = new Font(this.Font.FontFamily, 14F, FontStyle.Bold, GraphicsUnit.Point);
+            ownedFonts.Add(titleFont);
             var titleLabel = new Label
             {
                 Text = title,
                 AutoSize = false,
                 Dock = DockStyle.Fill,
-                Font = new Font(this.Font.FontFamily, 14F, FontStyle.Bold, GraphicsUnit.Point),
+                Font = titleFont,
                 ForeColor = Color.FromArgb(28, 28, 28),
                 TextAlign = ContentAlignment.MiddleLeft
             };
@@ -921,17 +935,19 @@ namespace PerfBar.UI
             return table;
         }
 
-        private static void AddSection(TableLayoutPanel table, string title)
+        private void AddSection(TableLayoutPanel table, string title)
         {
             int row = table.RowCount++;
             table.RowStyles.Add(new RowStyle(SizeType.Absolute, 38));
+            var sectionFont = new Font(table.Font, FontStyle.Bold);
+            ownedFonts.Add(sectionFont);
             var label = new Label
             {
                 Text = title,
                 AutoSize = false,
                 Dock = DockStyle.Fill,
                 TextAlign = ContentAlignment.BottomLeft,
-                Font = new Font(table.Font, FontStyle.Bold),
+                Font = sectionFont,
                 ForeColor = Color.FromArgb(55, 55, 55),
                 Padding = new Padding(0, 0, 0, 5),
                 Margin = new Padding(3, 2, 3, 2)
