@@ -69,10 +69,12 @@ namespace PerfBar.UI
         private readonly NumericUpDown itemDecimals = NumberInput(0, 2);
         private readonly NumericUpDown itemSpacingBefore = NumberInput(0, 40);
         private readonly NumericUpDown itemSpacingAfter = NumberInput(0, 40);
+        private readonly NumericUpDown itemWidthInput = NumberInput(0, 200);
         private readonly Button backgroundColor = ColorButton();
         private readonly NumericUpDown paddingInput = NumberInput(0, 80);
         private readonly NumericUpDown rowGapInput = NumberInput(0, 40);
         private readonly NumericUpDown columnGapInput = NumberInput(0, 80);
+        private readonly NumericUpDown columnReserveInput = NumberInput(0, 80);
         private readonly ComboBox alignInput = ChoiceInput();
         private readonly NumericUpDown offsetInput = NumberInput(-2000, 2000);
         private readonly Timer previewTimer = new Timer { Interval = 500 };
@@ -380,6 +382,7 @@ namespace PerfBar.UI
             AddRow(editor, "小数位", itemDecimals);
             AddRow(editor, "前间距", itemSpacingBefore);
             AddRow(editor, "后间距", itemSpacingAfter);
+            AddRow(editor, "宽度", Wrap(itemWidthInput, HintLabel("0=自动")));
             split.Panel2.Controls.Add(editor);
             var root = new TableLayoutPanel
             {
@@ -412,6 +415,7 @@ namespace PerfBar.UI
             AddRow(table, "横向内边距", Wrap(paddingInput, HintLabel("像素")));
             AddRow(table, "行间距", rowGapInput);
             AddRow(table, "列间距", columnGapInput);
+            AddRow(table, "列宽预留", Wrap(columnReserveInput, HintLabel("像素")));
             AddDivider(table);
             AddRow(table, "显示位置", alignInput);
             AddRow(table, "横向偏移", Wrap(offsetInput, HintLabel("像素")));
@@ -528,6 +532,7 @@ namespace PerfBar.UI
             paddingInput.Value = Clamp(paddingInput, working.Layout.PaddingX);
             rowGapInput.Value = Clamp(rowGapInput, working.Layout.RowGap);
             columnGapInput.Value = Clamp(columnGapInput, working.Layout.ColumnGap);
+            columnReserveInput.Value = Clamp(columnReserveInput, working.Layout.ColumnReserve);
             offsetInput.Value = Clamp(offsetInput, working.Layout.Offset);
             SelectChoice(alignInput, working.Layout.Align);
 
@@ -561,6 +566,7 @@ namespace PerfBar.UI
             itemDecimals.Value = Clamp(itemDecimals, item.Decimals);
             itemSpacingBefore.Value = Clamp(itemSpacingBefore, item.SpacingBefore);
             itemSpacingAfter.Value = Clamp(itemSpacingAfter, item.SpacingAfter);
+            itemWidthInput.Value = Clamp(itemWidthInput, item.Width);
             LoadUnitChoices(item.Id, item.Unit);
             loadingItem = false;
         }
@@ -597,6 +603,7 @@ namespace PerfBar.UI
             activeItem.Decimals = (int)itemDecimals.Value;
             activeItem.SpacingBefore = (int)itemSpacingBefore.Value;
             activeItem.SpacingAfter = (int)itemSpacingAfter.Value;
+            activeItem.Width = (int)itemWidthInput.Value;
             itemList.Refresh();
             return true;
         }
@@ -622,6 +629,7 @@ namespace PerfBar.UI
             working.Layout.PaddingX = (int)paddingInput.Value;
             working.Layout.RowGap = (int)rowGapInput.Value;
             working.Layout.ColumnGap = (int)columnGapInput.Value;
+            working.Layout.ColumnReserve = (int)columnReserveInput.Value;
             working.Layout.Align = ChoiceValue(alignInput);
             working.Layout.Offset = (int)offsetInput.Value;
 
@@ -752,6 +760,7 @@ namespace PerfBar.UI
             itemDecimals.ValueChanged += AnyPreviewValueChanged;
             itemSpacingBefore.ValueChanged += AnyPreviewValueChanged;
             itemSpacingAfter.ValueChanged += AnyPreviewValueChanged;
+            itemWidthInput.ValueChanged += AnyPreviewValueChanged;
             itemWarningValue.TextChanged += AnyPreviewValueChanged;
             itemDangerValue.TextChanged += AnyPreviewValueChanged;
             itemLabelColor.Click += AnyPreviewValueChanged;
@@ -762,6 +771,7 @@ namespace PerfBar.UI
             paddingInput.ValueChanged += AnyPreviewValueChanged;
             rowGapInput.ValueChanged += AnyPreviewValueChanged;
             columnGapInput.ValueChanged += AnyPreviewValueChanged;
+            columnReserveInput.ValueChanged += AnyPreviewValueChanged;
         }
 
         private void AnyPreviewValueChanged(object sender, EventArgs eventArgs)
@@ -783,6 +793,7 @@ namespace PerfBar.UI
             working.Layout.PaddingX = (int)paddingInput.Value;
             working.Layout.RowGap = (int)rowGapInput.Value;
             working.Layout.ColumnGap = (int)columnGapInput.Value;
+            working.Layout.ColumnReserve = (int)columnReserveInput.Value;
         }
 
         private void PreviewTimerOnTick(object sender, EventArgs eventArgs)

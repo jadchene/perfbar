@@ -59,8 +59,20 @@ namespace PerfBar.UI
             for (int column = 0; column < Pairs.GetLength(0); column++)
             {
                 int topWidth = DrawItem(eventArgs.Graphics, items, Pairs[column, 0], x, 0, rowHeight);
+                if (topWidth > 0)
+                {
+                    x += topWidth + config.Layout.ColumnGap;
+                }
+            }
+
+            x = config.Layout.PaddingX;
+            for (int column = 0; column < Pairs.GetLength(0); column++)
+            {
                 int bottomWidth = DrawItem(eventArgs.Graphics, items, Pairs[column, 1], x, rowHeight, rowHeight);
-                x += Math.Max(topWidth, bottomWidth) + config.Layout.ColumnGap;
+                if (bottomWidth > 0)
+                {
+                    x += bottomWidth + config.Layout.ColumnGap;
+                }
             }
         }
 
@@ -107,7 +119,9 @@ namespace PerfBar.UI
                     new Rectangle(valueX, y, valueSize.Width, rowHeight),
                     ValueColor(item, displayValue),
                     flags);
-                return item.SpacingBefore + labelSize.Width + 4 + valueSize.Width + item.SpacingAfter;
+                return item.Width > 0
+                    ? item.Width
+                    : item.SpacingBefore + labelSize.Width + 4 + valueSize.Width + item.SpacingAfter;
             }
         }
 

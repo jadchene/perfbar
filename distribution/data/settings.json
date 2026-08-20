@@ -16,6 +16,7 @@
     "paddingX": 6,
     "rowGap": 0,
     "columnGap": 3,
+    "columnReserve": 0,
     "fontFamily": "Microsoft YaHei UI",
     "fontSize": 9,
     "bold": false

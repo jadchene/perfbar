@@ -202,6 +202,7 @@ namespace PerfBar.Configuration
             if (config.Layout.PaddingX < 0 || config.Layout.PaddingX > 80 ||
                 config.Layout.RowGap < 0 || config.Layout.RowGap > 40 ||
                 config.Layout.ColumnGap < 0 || config.Layout.ColumnGap > 80 ||
+                config.Layout.ColumnReserve < 0 || config.Layout.ColumnReserve > 80 ||
                 config.Layout.Offset < -2000 || config.Layout.Offset > 2000)
             {
                 error = "整体样式的间距或偏移超出允许范围。";
@@ -236,9 +237,10 @@ namespace PerfBar.Configuration
 
                 if (item.Decimals < 0 || item.Decimals > 2 ||
                     item.SpacingBefore < 0 || item.SpacingBefore > 40 ||
-                    item.SpacingAfter < 0 || item.SpacingAfter > 40)
+                    item.SpacingAfter < 0 || item.SpacingAfter > 40 ||
+                    item.Width < 0 || item.Width > 200)
                 {
-                    error = item.Id + " 的小数位或间距超出允许范围。";
+                    error = item.Id + " 的小数位、间距或宽度超出允许范围。";
                     return false;
                 }
 

@@ -65,13 +65,16 @@ namespace PerfBar.Configuration
         [DataMember(Name = "columnGap", Order = 6)]
         public int ColumnGap { get; set; }
 
-        [DataMember(Name = "fontFamily", Order = 7)]
+        [DataMember(Name = "columnReserve", Order = 7)]
+        public int ColumnReserve { get; set; }
+
+        [DataMember(Name = "fontFamily", Order = 8)]
         public string FontFamily { get; set; }
 
-        [DataMember(Name = "fontSize", Order = 8)]
+        [DataMember(Name = "fontSize", Order = 9)]
         public float FontSize { get; set; }
 
-        [DataMember(Name = "bold", Order = 9)]
+        [DataMember(Name = "bold", Order = 10)]
         public bool Bold { get; set; }
     }
 
@@ -116,5 +119,8 @@ namespace PerfBar.Configuration
 
         [DataMember(Name = "spacingAfter", Order = 13)]
         public int SpacingAfter { get; set; }
+
+        [DataMember(Name = "width", Order = 14)]
+        public int Width { get; set; }
     }
 }

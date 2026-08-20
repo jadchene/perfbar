@@ -35,7 +35,6 @@ namespace PerfBar.UI
         private AppConfig config;
         private MonitorSnapshot snapshot = MonitorSnapshot.Empty();
         private IDictionary<string, MetricItemConfig> items;
-        private int[] columnWidths = new int[7];
         private TaskbarAttachment attachment;
         private bool allowClose;
         private bool lastAttachFailed;
@@ -141,20 +140,35 @@ namespace PerfBar.UI
         {
             eventArgs.Graphics.Clear(BackColor);
             int scalePadding = ScaleLogical(config.Layout.PaddingX);
-            int x = scalePadding;
             int rowGap = ScaleLogical(config.Layout.RowGap);
             int rowHeight = Math.Max(1, (ClientSize.Height - rowGap) / 2);
+            int gap = ScaleLogical(config.Layout.ColumnGap);
+            int x = scalePadding;
             for (int column = 0; column < ColumnMetricIds.GetLength(0); column++)
             {
-                DrawItem(eventArgs.Graphics, ColumnMetricIds[column, 0], x, 0, columnWidths[column], rowHeight);
+                int topWidth = GetItemWidth(ColumnMetricIds[column, 0]);
+                DrawItem(eventArgs.Graphics, ColumnMetricIds[column, 0], x, 0, topWidth, rowHeight);
+                if (topWidth > 0)
+                {
+                    x += topWidth + gap;
+                }
+            }
+
+            x = scalePadding;
+            for (int column = 0; column < ColumnMetricIds.GetLength(0); column++)
+            {
+                int bottomWidth = GetItemWidth(ColumnMetricIds[column, 1]);
                 DrawItem(
                     eventArgs.Graphics,
                     ColumnMetricIds[column, 1],
                     x,
                     rowHeight + rowGap,
-                    columnWidths[column],
+                    bottomWidth,
                     rowHeight);
-                x += columnWidths[column] + ScaleLogical(config.Layout.ColumnGap);
+                if (bottomWidth > 0)
+                {
+                    x += bottomWidth + gap;
+                }
             }
         }
 
@@ -314,21 +328,28 @@ namespace PerfBar.UI
 
         private void RecalculateLayout()
         {
-            int total = ScaleLogical(config.Layout.PaddingX) * 2;
+            int scalePadding = ScaleLogical(config.Layout.PaddingX);
+            int gap = ScaleLogical(config.Layout.ColumnGap);
+            int topTotal = scalePadding * 2;
+            int bottomTotal = scalePadding * 2;
             for (int column = 0; column < ColumnMetricIds.GetLength(0); column++)
             {
-                int width = Math.Max(
-                    MeasureItemWidth(ColumnMetricIds[column, 0]),
-                    MeasureItemWidth(ColumnMetricIds[column, 1]));
-                columnWidths[column] = width;
-                total += width;
-                if (column < ColumnMetricIds.GetLength(0) - 1)
+                int topWidth = MeasureItemWidth(ColumnMetricIds[column, 0]);
+                int bottomWidth = MeasureItemWidth(ColumnMetricIds[column, 1]);
+                if (topWidth > 0)
                 {
-                    total += ScaleLogical(config.Layout.ColumnGap);
+                    topTotal += topWidth + gap;
+                }
+
+                if (bottomWidth > 0)
+                {
+                    bottomTotal += bottomWidth + gap;
                 }
             }
 
-            Width = Math.Max(200, total);
+            int rowTopWidth = topTotal > scalePadding * 2 ? topTotal - gap : topTotal;
+            int rowBottomWidth = bottomTotal > scalePadding * 2 ? bottomTotal - gap : bottomTotal;
+            Width = Math.Max(200, Math.Max(rowTopWidth, rowBottomWidth));
         }
 
         private int MeasureItemWidth(string metricId)
@@ -339,12 +360,23 @@ namespace PerfBar.UI
                 return 0;
             }
 
+            if (item.Width > 0)
+            {
+                return ScaleLogical(item.Width);
+            }
+
             Font font = GetFont(item);
             return ScaleLogical(item.SpacingBefore) +
                 MeasureText(item.DisplayName, font).Width +
                 ScaleLogical(4) +
                 MeasureText(MetricFormatter.GetMaximumTemplate(item), font).Width +
-                ScaleLogical(item.SpacingAfter);
+                ScaleLogical(item.SpacingAfter) +
+                ScaleLogical(config.Layout.ColumnReserve);
+        }
+
+        private int GetItemWidth(string metricId)
+        {
+            return Math.Max(0, MeasureItemWidth(metricId));
         }
 
         private static Size MeasureText(string text, Font font)

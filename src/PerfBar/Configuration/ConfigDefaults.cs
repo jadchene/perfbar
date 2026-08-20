@@ -29,6 +29,7 @@ namespace PerfBar.Configuration
                     PaddingX = 6,
                     RowGap = 0,
                     ColumnGap = 3,
+                    ColumnReserve = 0,
                     FontFamily = "Microsoft YaHei UI",
                     FontSize = 9,
                     Bold = false
