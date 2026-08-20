@@ -81,7 +81,9 @@ namespace PerfBar.Configuration
                 Unit = unit,
                 Decimals = decimals,
                 SpacingBefore = 0,
-                SpacingAfter = 3
+                SpacingAfter = 3,
+                WarningValueUnit = "MB",
+                DangerValueUnit = "MB"
             };
         }
     }

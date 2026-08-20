@@ -104,8 +104,9 @@ namespace PerfBar.UI
                     new Rectangle(x + item.SpacingBefore, y, labelSize.Width, rowHeight),
                     ParseColor(item.LabelColor, Color.LightBlue),
                     flags);
+                double? rawValue = GetRawValue(item);
                 double? displayValue;
-                string text = MetricFormatter.Format(item, GetRawValue(item), out displayValue);
+                string text = MetricFormatter.Format(item, rawValue, out displayValue);
                 Size valueSize = TextRenderer.MeasureText(
                     MetricFormatter.GetMaximumTemplate(item),
                     font,
@@ -117,7 +118,7 @@ namespace PerfBar.UI
                     text,
                     font,
                     new Rectangle(valueX, y, valueSize.Width, rowHeight),
-                    ValueColor(item, displayValue),
+                    ValueColor(item, displayValue, rawValue),
                     flags);
                 return item.Width > 0
                     ? item.Width
@@ -163,8 +164,25 @@ namespace PerfBar.UI
             return snapshot.GetValue(item.Id);
         }
 
-        private static Color ValueColor(MetricItemConfig item, double? value)
+        private static Color ValueColor(MetricItemConfig item, double? value, double? rawValue)
         {
+            if (IsSpeedMetric(item.Id) && rawValue.HasValue)
+            {
+                if (item.DangerValue.HasValue &&
+                    rawValue.Value / UnitDivider(item.DangerValueUnit) >= item.DangerValue.Value)
+                {
+                    return ParseColor(item.DangerColor, Color.Red);
+                }
+
+                if (item.WarningValue.HasValue &&
+                    rawValue.Value / UnitDivider(item.WarningValueUnit) >= item.WarningValue.Value)
+                {
+                    return ParseColor(item.WarningColor, Color.Gold);
+                }
+
+                return ParseColor(item.NormalColor, Color.PaleGreen);
+            }
+
             if (value.HasValue && item.DangerValue.HasValue && value.Value >= item.DangerValue.Value)
             {
                 return ParseColor(item.DangerColor, Color.Red);
@@ -176,6 +194,17 @@ namespace PerfBar.UI
             }
 
             return ParseColor(item.NormalColor, Color.PaleGreen);
+        }
+
+        private static bool IsSpeedMetric(string id)
+        {
+            return id.StartsWith("disk.", StringComparison.OrdinalIgnoreCase) ||
+                id.StartsWith("network.", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static double UnitDivider(string unit)
+        {
+            return 1024.0 * 1024.0;
         }
 
         private static Color ParseColor(string value, Color fallback)

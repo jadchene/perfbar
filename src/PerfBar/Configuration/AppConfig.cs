@@ -122,5 +122,11 @@ namespace PerfBar.Configuration
 
         [DataMember(Name = "width", Order = 14)]
         public int Width { get; set; }
+
+        [DataMember(Name = "warningValueUnit", Order = 15)]
+        public string WarningValueUnit { get; set; }
+
+        [DataMember(Name = "dangerValueUnit", Order = 16)]
+        public string DangerValueUnit { get; set; }
     }
 }

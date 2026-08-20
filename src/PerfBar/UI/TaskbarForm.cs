@@ -309,8 +309,9 @@ namespace PerfBar.UI
                 ParseColor(item.LabelColor, Color.LightBlue),
                 flags);
 
+            double? rawValue = GetRawValue(item);
             double? displayValue;
-            string text = MetricFormatter.Format(item, GetRawValue(item), out displayValue);
+            string text = MetricFormatter.Format(item, rawValue, out displayValue);
             int valueX = labelRectangle.Right + ScaleLogical(4);
             var valueRectangle = new Rectangle(
                 valueX,
@@ -322,7 +323,7 @@ namespace PerfBar.UI
                 text,
                 font,
                 valueRectangle,
-                GetValueColor(item, displayValue),
+                GetValueColor(item, displayValue, rawValue),
                 flags);
         }
 
@@ -439,9 +440,25 @@ namespace PerfBar.UI
             return snapshot.GetValue(item.Id);
         }
 
-        private Color GetValueColor(MetricItemConfig item, double? value)
+        private Color GetValueColor(MetricItemConfig item, double? value, double? rawValue)
         {
             string color = item.NormalColor;
+            if (IsSpeedMetric(item.Id) && rawValue.HasValue)
+            {
+                if (item.DangerValue.HasValue &&
+                    rawValue.Value / UnitDivider(item.DangerValueUnit) >= item.DangerValue.Value)
+                {
+                    color = item.DangerColor;
+                }
+                else if (item.WarningValue.HasValue &&
+                    rawValue.Value / UnitDivider(item.WarningValueUnit) >= item.WarningValue.Value)
+                {
+                    color = item.WarningColor;
+                }
+
+                return ParseColor(color, Color.PaleGreen);
+            }
+
             if (value.HasValue && item.DangerValue.HasValue && value.Value >= item.DangerValue.Value)
             {
                 color = item.DangerColor;
@@ -452,6 +469,17 @@ namespace PerfBar.UI
             }
 
             return ParseColor(color, Color.PaleGreen);
+        }
+
+        private static bool IsSpeedMetric(string id)
+        {
+            return id.StartsWith("disk.", StringComparison.OrdinalIgnoreCase) ||
+                id.StartsWith("network.", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static double UnitDivider(string unit)
+        {
+            return 1024.0 * 1024.0;
         }
 
         private void HostTimerOnTick(object sender, EventArgs eventArgs)

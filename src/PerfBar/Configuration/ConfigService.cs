@@ -256,6 +256,13 @@ namespace PerfBar.Configuration
                     error = item.Id + " 的单位无效。";
                     return false;
                 }
+
+                if (!IsAllowedValueUnit(item.WarningValueUnit) ||
+                    !IsAllowedValueUnit(item.DangerValueUnit))
+                {
+                    error = item.Id + " 的警告值或危险值单位无效。";
+                    return false;
+                }
             }
 
             if (actualIds.Count != expectedIds.Count)
@@ -316,6 +323,8 @@ namespace PerfBar.Configuration
                 item.WarningColor = DefaultString(item.WarningColor, defaultItem.WarningColor);
                 item.DangerColor = DefaultString(item.DangerColor, defaultItem.DangerColor);
                 item.Unit = DefaultString(item.Unit, defaultItem.Unit);
+                item.WarningValueUnit = DefaultString(item.WarningValueUnit, "MB");
+                item.DangerValueUnit = DefaultString(item.DangerValueUnit, "MB");
                 merged.Add(item);
             }
 
@@ -420,6 +429,11 @@ namespace PerfBar.Configuration
             }
 
             return InSet(unit, "auto", "KB", "MB", "GB");
+        }
+
+        private static bool IsAllowedValueUnit(string unit)
+        {
+            return string.IsNullOrWhiteSpace(unit) || InSet(unit, "KB", "MB", "GB");
         }
 
         private static string DefaultString(string value, string defaultValue)

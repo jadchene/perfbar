@@ -65,6 +65,8 @@ namespace PerfBar.UI
         private readonly Button itemDangerColor = ColorButton();
         private readonly TextBox itemWarningValue = new TextBox();
         private readonly TextBox itemDangerValue = new TextBox();
+        private readonly Label itemWarningHint = HintLabel("留空则关闭");
+        private readonly Label itemDangerHint = HintLabel("留空则关闭");
         private readonly ComboBox itemUnit = ChoiceInput();
         private readonly NumericUpDown itemDecimals = NumberInput(0, 2);
         private readonly NumericUpDown itemSpacingBefore = NumberInput(0, 40);
@@ -375,8 +377,8 @@ namespace PerfBar.UI
             AddRow(editor, "正常颜色", itemNormalColor);
             AddRow(editor, "警告颜色", itemWarningColor);
             AddRow(editor, "危险颜色", itemDangerColor);
-            AddRow(editor, "警告值", Wrap(itemWarningValue, HintLabel("留空则关闭")));
-            AddRow(editor, "危险值", Wrap(itemDangerValue, HintLabel("留空则关闭")));
+            AddRow(editor, "警告值", Wrap(itemWarningValue, itemWarningHint));
+            AddRow(editor, "危险值", Wrap(itemDangerValue, itemDangerHint));
             AddSection(editor, "数值格式");
             AddRow(editor, "单位", itemUnit);
             AddRow(editor, "小数位", itemDecimals);
@@ -563,6 +565,9 @@ namespace PerfBar.UI
             SetColorButton(itemDangerColor, item.DangerColor);
             itemWarningValue.Text = FormatNullable(item.WarningValue);
             itemDangerValue.Text = FormatNullable(item.DangerValue);
+            bool speedItem = IsSpeedMetric(item.Id);
+            itemWarningHint.Text = speedItem ? "MB，留空则关闭" : "留空则关闭";
+            itemDangerHint.Text = speedItem ? "MB，留空则关闭" : "留空则关闭";
             itemDecimals.Value = Clamp(itemDecimals, item.Decimals);
             itemSpacingBefore.Value = Clamp(itemSpacingBefore, item.SpacingBefore);
             itemSpacingAfter.Value = Clamp(itemSpacingAfter, item.SpacingAfter);
@@ -894,6 +899,12 @@ namespace PerfBar.UI
             SelectChoice(itemUnit, selected);
         }
 
+        private static bool IsSpeedMetric(string id)
+        {
+            return id.StartsWith("disk.", StringComparison.OrdinalIgnoreCase) ||
+                id.StartsWith("network.", StringComparison.OrdinalIgnoreCase);
+        }
+
         private Control CreatePageHeaderControl(string title, string description)
         {
             var panel = new Panel
@@ -992,10 +1003,12 @@ namespace PerfBar.UI
             table.SetColumnSpan(divider, 2);
         }
 
-        private static void AddRow(TableLayoutPanel table, string label, Control control)
+        private static void AddRow(TableLayoutPanel table, string label, Control control, int rowHeight = 0)
         {
             int row = table.RowCount++;
-            table.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            table.RowStyles.Add(new RowStyle(
+                rowHeight > 0 ? SizeType.Absolute : SizeType.AutoSize,
+                rowHeight));
             var text = new Label
             {
                 Text = label,
